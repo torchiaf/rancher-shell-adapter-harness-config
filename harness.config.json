@@ -1,0 +1,127 @@
+{
+  "$comment": "Pipeline that adapts the Rancher shell (rancher/dashboard) to the needs of Rancher extensions such as rancher-ai-ui: it implements a shell need \u2013 a generic component or a shell API change \u2013 and opens a pull request, run by Rancher Harness. Currently a mock: one agent that changes and pushes nothing.",
+  "name": "rancher-shell-adapter",
+  "target": {
+    "repo": "rancher/dashboard"
+  },
+  "runner": "simulate",
+  "runners": {
+    "copilot": {
+      "command": [
+        "copilot",
+        "-p",
+        "{prompt}",
+        "--allow-all-tools",
+        "--allow-all-paths",
+        "--add-dir",
+        "{runDir}",
+        "--add-dir",
+        "{toolsDir}",
+        "--additional-mcp-config",
+        "@{mcpConfig}"
+      ],
+      "modelArgs": [
+        "--model",
+        "{model}"
+      ],
+      "title": "GitHub Copilot CLI",
+      "icon": "icon-github",
+      "login": "npm i -g @github/copilot, then run `copilot` and /login \u2013 or set GH_TOKEN.",
+      "settings": [
+        {
+          "key": "GH_TOKEN",
+          "label": "GitHub token (Copilot)",
+          "secret": true,
+          "help": "Fine-grained PAT with the \"Copilot Requests\" permission. Not needed if you logged in with `copilot` \u2192 /login."
+        }
+      ]
+    },
+    "claude": {
+      "command": [
+        "claude",
+        "-p",
+        "{prompt}",
+        "--permission-mode",
+        "acceptEdits",
+        "--mcp-config",
+        "{mcpConfig}"
+      ],
+      "modelArgs": [
+        "--model",
+        "{model}"
+      ],
+      "title": "Claude Code",
+      "icon": "icon-ai",
+      "login": "npm i -g @anthropic-ai/claude-code, then run `claude` to log in \u2013 or set ANTHROPIC_API_KEY.",
+      "settings": [
+        {
+          "key": "ANTHROPIC_API_KEY",
+          "label": "Anthropic API key",
+          "secret": true,
+          "help": "Not needed if you logged in with `claude`."
+        },
+        {
+          "key": "ANTHROPIC_BASE_URL",
+          "label": "Anthropic-compatible endpoint",
+          "secret": false,
+          "help": "Optional gateway or proxy URL. Leave empty to use the Anthropic API."
+        }
+      ]
+    },
+    "simulate": {
+      "speed": 1,
+      "failFirst": 1
+    }
+  },
+  "mcpConfig": "mcp/mcp.json",
+  "limits": {
+    "maxIterations": 1,
+    "stepTimeoutSec": 600,
+    "runTimeoutSec": 1800,
+    "retries": 0
+  },
+  "steps": [
+    {
+      "id": "adapt",
+      "agent": "shell-adapter"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "component",
+      "label": "Shell need",
+      "type": "text",
+      "required": true,
+      "placeholder": "RcSideNavItem, or Header action notification count",
+      "help": "Short name of what the shell needs: a component name, or the API change."
+    },
+    {
+      "key": "proposal",
+      "label": "Proposal",
+      "type": "text",
+      "placeholder": "Static side-navigation item with label, icon, count and selected states; props: label, icon, count, selected",
+      "help": "Its kind (component or api), what it does and its proposed API (props, slots, emits; or the new option, type or hook)."
+    },
+    {
+      "key": "reference",
+      "label": "Reference implementation",
+      "type": "url",
+      "placeholder": "https://github.com/rancher/rancher-ai-ui/pull/400",
+      "help": "Where the extension built it: a pull request, branch or file URL."
+    },
+    {
+      "key": "issue",
+      "label": "GitHub issue",
+      "type": "url",
+      "placeholder": "https://github.com/rancher/rancher-ai-ui/issues/123",
+      "help": "The extension issue that needed the component."
+    }
+  ],
+  "demo": {
+    "inputs": {
+      "component": "RcSideNavItem",
+      "proposal": "Static side-navigation item with label, icon, count and selected states",
+      "issue": "https://github.com/rancher/rancher-ai-ui/issues/342"
+    }
+  }
+}

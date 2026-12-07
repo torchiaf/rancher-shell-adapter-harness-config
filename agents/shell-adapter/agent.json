@@ -1,0 +1,21 @@
+{
+  "name": "shell-adapter",
+  "title": "Shell Adapter",
+  "icon": "\ud83e\udde9",
+  "rancherIcon": "git",
+  "description": "Implements a shell need of a Rancher extension in the Rancher shell (rancher/dashboard) \u2013 a generic component or a shell API change \u2013 and opens a pull request. Currently a mock: it reports the pull request it would open and changes and pushes nothing.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "component",
+      "pullRequest"
+    ]
+  }
+}
